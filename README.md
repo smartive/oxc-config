@@ -53,8 +53,9 @@ export default defineConfig({
 });
 ```
 
-TypeScript config files need Node.js 22.18 or newer, which strips types natively. Use `oxlint.config.mjs`
-on older versions.
+TypeScript config files need Node.js 22.18 or newer, which strips types natively. On older versions, name
+the files `oxlint.config.mjs` and `oxfmt.config.mjs` instead and pass them with `-c`: Oxlint and Oxfmt only
+find `.ts`, `.mts` and JSON config files on their own.
 
 ### Oxfmt (`oxfmt.config.ts`)
 
@@ -82,24 +83,25 @@ CI.
 ### Editor
 
 Install the [Oxc extension](https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) for VS
-Code (also on Open VSX); it picks up both config files.
+Code (also on Open VSX). It does not bundle the tools but runs the project's own `oxlint` and `oxfmt`, so it
+uses the same config files as the command line.
 
 ## What is included
 
-| From `@smartive/eslint-config`                           | Here                                                                                               | Rule set |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------- |
-| `@eslint/js` recommended                                 | the same rules, Oxlint's `eslint` plugin                                                           | all      |
-| `typescript-eslint` `recommended`/`stylisticTypeChecked` | Oxlint's `typescript` plugin, type-aware via `oxlint-tsgolint`                                     | all      |
-| `eslint-plugin-import-x` `errors`/`warnings`             | Oxlint's `import` plugin                                                                           | all      |
-| smartive's `defaultRules` and `typescriptRules`          | the same rules and options                                                                         | all      |
-| `eslint-plugin-prettier` + `@smartive/prettier-config`   | `formatConfig()` for Oxfmt                                                                         | –        |
-| ESLint React `recommended-type-checked`                  | Oxlint's `react` plugin (see [React rules](#react-rules))                                          | `react`  |
-| `eslint-plugin-jsx-a11y-x` recommended + `a11yRules`     | Oxlint's `jsx-a11y` plugin, the same rules switched on                                             | `react`  |
-| the three `@stylistic` JSX rules                         | `react/jsx-curly-brace-presence`, `react/self-closing-comp`, `react/jsx-pascal-case`, same options | `react`  |
-| `@smartive-eslint/forbid-component-props`                | Oxlint's built-in `react/forbid-component-props`, same options                                     | `react`  |
-| `@next/eslint-plugin-next` `core-web-vitals`             | Oxlint's `nextjs` plugin, same severities                                                          | `nextjs` |
-| `jsx-a11y/alt-text` also checking `<Image>`              | the same option                                                                                    | `nextjs` |
-| ignores `.next/`, `out/`, `build/`, `next-env.d.ts`      | the same ignores                                                                                   | `nextjs` |
+| From `@smartive/eslint-config`                                      | Here                                                                                               | Rule set |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------- |
+| `@eslint/js` recommended                                            | the same rules, Oxlint's `eslint` plugin                                                           | all      |
+| `typescript-eslint` `recommendedTypeChecked`/`stylisticTypeChecked` | Oxlint's `typescript` plugin, type-aware via `oxlint-tsgolint`                                     | all      |
+| `eslint-plugin-import-x` `errors`/`warnings`                        | Oxlint's `import` plugin                                                                           | all      |
+| smartive's `defaultRules` and `typescriptRules`                     | the same rules and options                                                                         | all      |
+| `eslint-plugin-prettier` + `@smartive/prettier-config`              | `formatConfig()` for Oxfmt                                                                         | –        |
+| ESLint React `recommended-type-checked`                             | Oxlint's `react` plugin (see [React rules](#react-rules))                                          | `react`  |
+| `eslint-plugin-jsx-a11y-x` recommended + `a11yRules`                | Oxlint's `jsx-a11y` plugin, the same rules switched on                                             | `react`  |
+| the three `@stylistic` JSX rules                                    | `react/jsx-curly-brace-presence`, `react/self-closing-comp`, `react/jsx-pascal-case`, same options | `react`  |
+| `@smartive-eslint/forbid-component-props`                           | Oxlint's built-in `react/forbid-component-props`, same options                                     | `react`  |
+| `@next/eslint-plugin-next` `core-web-vitals`                        | Oxlint's `nextjs` plugin, same severities                                                          | `nextjs` |
+| `jsx-a11y/alt-text` also checking `<Image>`                         | the same option                                                                                    | `nextjs` |
+| ignores `.next/`, `out/`, `build/`, `next-env.d.ts`                 | the same ignores                                                                                   | `nextjs` |
 
 The rule sets switch on exactly the rules listed in [`src/rules.ts`](src/rules.ts). Oxlint's own default,
 the whole `correctness` category, is switched off, so a new Oxlint release does not quietly add rules.
@@ -126,19 +128,19 @@ Oxlint (see below) need rewriting.
 Oxlint's `react` plugin implements `eslint-plugin-react` and `eslint-plugin-react-hooks`, not ESLint
 React, so most rule names differ. The counterparts:
 
-| ESLint React                                                                    | Oxlint                                                                              |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `rules-of-hooks`, `exhaustive-deps` and the React Compiler rules                | the same names                                                                      |
-| `no-missing-key`, `jsx-no-key-after-spread`                                     | `react/jsx-key` with `checkKeyMustBeforeSpread`                                     |
-| `no-nested-component-definitions`                                               | `react/no-unstable-nested-components`                                               |
-| `jsx-no-children-prop`, `jsx-no-namespace`                                      | `react/no-children-prop`, `react/no-namespace`                                      |
-| `no-children-count`, `-for-each`, `-map`, `-only`, `-to-array`                  | `react/no-react-children`                                                           |
-| `no-component-will-*`, `no-unsafe-component-will-*`                             | `react/no-unsafe` with `checkAliases`                                               |
-| `no-set-state-in-component-did-mount` / `-did-update` / `-will-update`          | `react/no-did-mount-set-state` and friends                                          |
-| `dom-no-dangerously-set-innerhtml` (`-with-children`)                           | `react/no-danger`, `react/no-danger-with-children`                                  |
-| `dom-no-void-elements-with-children`                                            | `react/void-dom-elements-no-children`                                               |
-| `dom-no-find-dom-node`, `dom-no-render-return-value`, `dom-no-script-url`       | `react/no-find-dom-node`, `react/no-render-return-value`, `react/jsx-no-script-url` |
-| `dom-no-flush-sync`, `dom-no-render`, `dom-no-hydrate`, `dom-no-use-form-state` | `no-restricted-imports` on those `react-dom` exports                                |
+| ESLint React                                                                                                     | Oxlint                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `rules-of-hooks`, `exhaustive-deps`, the React Compiler rules and the other rules Oxlint has under the same name | the same names                                                                      |
+| `no-missing-key`, `jsx-no-key-after-spread`                                                                      | `react/jsx-key` with `checkKeyMustBeforeSpread`                                     |
+| `no-nested-component-definitions`                                                                                | `react/no-unstable-nested-components`                                               |
+| `jsx-no-children-prop`, `jsx-no-namespace`                                                                       | `react/no-children-prop`, `react/no-namespace`                                      |
+| `no-children-count`, `-for-each`, `-map`, `-only`, `-to-array`                                                   | `react/no-react-children`                                                           |
+| `no-component-will-*`, `no-unsafe-component-will-*`                                                              | `react/no-unsafe` with `checkAliases`                                               |
+| `no-set-state-in-component-did-mount` / `-did-update` / `-will-update`                                           | `react/no-did-mount-set-state` and friends                                          |
+| `dom-no-dangerously-set-innerhtml` (`-with-children`)                                                            | `react/no-danger`, `react/no-danger-with-children`                                  |
+| `dom-no-void-elements-with-children`                                                                             | `react/void-dom-elements-no-children`                                               |
+| `dom-no-find-dom-node`, `dom-no-render-return-value`, `dom-no-script-url`                                        | `react/no-find-dom-node`, `react/no-render-return-value`, `react/jsx-no-script-url` |
+| `dom-no-flush-sync`, `dom-no-render`, `dom-no-hydrate`, `dom-no-use-form-state`                                  | `no-restricted-imports` on those `react-dom` exports                                |
 
 ## Differences to `@smartive/eslint-config`
 
@@ -171,6 +173,11 @@ Oxlint has no counterpart for these rules:
 - **Some reports land on another line of the same construct.** A missing `key` is reported on the
   `.map()` call rather than the element, a missing effect dependency on the effect callback rather than
   the dependency array.
+- **Two React checks changed severity**, because one Oxlint rule covers what two ESLint React rules did:
+  - `children` passed both as a prop and as JSX children is a `warn`, not an `error`: `react/no-children-prop`
+    replaces `jsx-no-children-prop` (`warn`) and `jsx-no-children-prop-with-children` (`error`).
+  - `UNSAFE_componentWillMount` and the other `UNSAFE_` lifecycle methods are an `error`, not a `warn`:
+    `react/no-unsafe` replaces `no-unsafe-component-will-*` (`warn`) and `no-component-will-*` (`error`).
 - **`endOfLine` is `lf`**, not `auto`: Oxfmt does not support `auto`.
 
 ## Development
@@ -184,8 +191,9 @@ $ npm test             # build, type-check, then run the tests
 
 The tests in `test/` run the Oxlint CLI with each rule set over the fixtures in `test/fixtures/`, through the
 `oxlint.<type>.config.mjs` files there, and assert that a given fixture line is flagged. They also check
-that every rule id exists in the installed Oxlint, and that the list of type-aware rules switched off for
-JavaScript is complete.
+that every rule id exists in the installed Oxlint, that the list of type-aware rules switched off for
+JavaScript is complete, and that Oxfmt with `formatConfig()` formats like Prettier with
+`@smartive/prettier-config`.
 
 > `npm test` runs the TypeScript test files directly through Node's type stripping, which needs Node
 > 22.18 or newer.
