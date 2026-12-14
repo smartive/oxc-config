@@ -46,7 +46,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "cz-conventional-changelog": "5.0.1",
+    "cz-conventional-changelog": "6.1.2",
     "husky": "9.1.7",
     "next": "16.5.1",
     "oxfmt": "0.82.0",
