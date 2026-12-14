@@ -1,0 +1,16 @@
+{
+  // Everything that is linted and type-checked: the sources, the tests and the config files. `npm run build`
+  // uses `tsconfig.build.json`, which emits `src` only.
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // the tests run on Node 22.18+, so they may use `Error` causes and friends
+    "lib": ["ES2022"],
+    "rootDir": ".",
+    // the test files import each other with explicit `.ts` extensions, as Node's type stripping requires
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"],
+  // fixtures are deliberately broken; they are linted by the tests, never type-checked
+  "exclude": ["node_modules", "dist", "test/fixtures"]
+}

@@ -1,0 +1,77 @@
+{
+  "name": "@smartive/oxc-config",
+  "version": "0.0.0-development",
+  "description": "Oxlint and Oxfmt configuration by smartive",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smartive/oxc-config.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "oxc",
+    "oxlint",
+    "oxfmt"
+  ],
+  "author": "smartive AG <hello@smartive.ch>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/smartive/oxc-config/issues"
+  },
+  "homepage": "https://github.com/smartive/oxc-config#readme",
+  "peerDependencies": {
+    "oxfmt": ">=0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": ">=7.0.2009"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "cz-conventional-changelog": "5.0.1",
+    "husky": "9.1.7",
+    "next": "16.5.1",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check-types": "npm run build && tsc",
+    "lint": "npm run build && oxlint",
+    "format": "npm run build && oxfmt",
+    "format:check": "npm run build && oxfmt --check",
+    "commitlint": "commitlint --edit",
+    "prepare": "[ ! -f node_modules/.bin/husky ] || husky",
+    "test": "npm run build && tsc && node --test \"test/**/*.test.ts\""
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
+  }
+}
