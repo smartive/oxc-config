@@ -56,6 +56,13 @@ const oxlint = async (type: ConfigType, args: string[]): Promise<string> => {
 
 const results = new Map<ConfigType, Promise<Map<string, Problem[]>>>();
 
+/*
+ * The test files must not run in parallel, which is why `npm test` passes `--test-concurrency=1`:
+ * `fixedLines()` and `lintedPaths()` create scratch files in the fixtures directory, and another test
+ * process linting that directory at the same time picks them up or loses them halfway. Oxlint then
+ * fails on a file that has just been deleted, or a path check sees another process's `build/` vanish.
+ */
+
 /** Lints the whole fixture directory once per rule set; type-aware linting has a start-up cost per run. */
 const lintAll = (type: ConfigType): Promise<Map<string, Problem[]>> => {
   let result = results.get(type);
@@ -63,8 +70,16 @@ const lintAll = (type: ConfigType): Promise<Map<string, Problem[]>> => {
   if (!result) {
     result = oxlint(type, ['-f', 'json', '.']).then((stdout) => {
       const byFile = new Map<string, Problem[]>();
+      let output: OxlintJson;
 
-      for (const diagnostic of (JSON.parse(stdout) as OxlintJson).diagnostics) {
+      try {
+        output = JSON.parse(stdout) as OxlintJson;
+      } catch (error) {
+        // Oxlint prints some errors, such as a file vanishing mid-run, in place of the JSON report
+        throw new Error(`oxlint did not report JSON for "${type}":\n${stdout.slice(0, 2000)}`, { cause: error });
+      }
+
+      for (const diagnostic of output.diagnostics) {
         const span = diagnostic.labels[0]?.span;
         const problems = byFile.get(diagnostic.filename) ?? [];
 

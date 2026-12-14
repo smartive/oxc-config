@@ -163,9 +163,6 @@ Oxlint has no counterpart for these rules:
 | `@eslint-react/dom-no-unsafe-iframe-sandbox`                                                 | none: `react/iframe-missing-sandbox` also reports every `<iframe>` without `sandbox`                                                                                      |
 | `@next/next/no-location-assign-relative-destination`                                         | none                                                                                                                                                                      |
 
-If you need one of them, Oxlint can load ESLint plugins as
-[JS plugins](https://oxc.rs/docs/guide/usage/linter/js-plugins.html) (still alpha).
-
 ### Behaves differently
 
 - **`nextjs/no-html-link-for-pages` reports every internal `<a href="/…">`**, not only links to files in a
@@ -192,3 +189,6 @@ JavaScript is complete.
 
 > `npm test` runs the TypeScript test files directly through Node's type stripping, which needs Node
 > 22.18 or newer.
+
+The test files run one after another (`--test-concurrency=1`): some tests create scratch files in
+`test/fixtures/`, which a test process linting that directory in parallel would pick up or lose halfway.

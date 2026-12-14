@@ -67,7 +67,7 @@
     "format:check": "npm run build && oxfmt --check",
     "commitlint": "commitlint --edit",
     "prepare": "[ ! -f node_modules/.bin/husky ] || husky",
-    "test": "npm run build && tsc && node --test \"test/**/*.test.ts\""
+    "test": "npm run build && tsc && node --test --test-concurrency=1 \"test/**/*.test.ts\""
   },
   "config": {
     "commitizen": {
